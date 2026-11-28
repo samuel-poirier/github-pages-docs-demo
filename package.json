@@ -1,0 +1,27 @@
+{
+  "name": "github-pages-docs-demo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "dev": "vitepress dev docs --host 127.0.0.1",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs --host 127.0.0.1 --port 4173",
+    "lint:markdown": "markdownlint-cli2",
+    "lint:spelling": "cspell --no-progress \"README.md\" \"docs/**/*.md\"",
+    "lint:prettier": "prettier --check .",
+    "lint:editorconfig": "bash scripts/check-editorconfig.sh",
+    "lint:format": "npm run lint:prettier && npm run lint:editorconfig",
+    "format": "prettier --write .",
+    "check": "npm run lint:markdown && npm run lint:spelling && npm run lint:format && npm run build"
+  },
+  "devDependencies": {
+    "cspell": "^10.5.2",
+    "editorconfig-checker": "^7.0.0",
+    "markdownlint-cli2": "^0.24.2",
+    "prettier": "^3.10.1",
+    "vitepress": "^1.6.4"
+  }
+}

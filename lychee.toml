@@ -1,0 +1,8 @@
+# Check the built HTML on disk. Do not fetch external URLs.
+# "Edit this page" links point at main, which does not contain a new page
+# until the pull request merges, so an online check would fail those on purpose.
+offline = true
+no_progress = true
+
+# Fail when a link's #anchor is missing from the target HTML.
+include_fragments = "anchor-only"

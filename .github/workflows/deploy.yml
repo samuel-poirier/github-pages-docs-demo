@@ -1,0 +1,66 @@
+# Publishes the VitePress build to GitHub Pages.
+# Source must be "GitHub Actions" (build_type: workflow). This file does not
+# run on pull requests; PR validation is .github/workflows/pr.yml.
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One production deploy at a time. Do not cancel an in-progress deploy:
+# GitHub's Pages starter workflow uses the same rule so a publish finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pages-build:
+    name: pages-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/.vitepress/dist
+
+  pages-deploy:
+    name: pages-deploy
+    needs: pages-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
