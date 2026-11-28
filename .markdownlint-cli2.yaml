@@ -1,0 +1,9 @@
+globs:
+  - README.md
+  - docs/**/*.md
+ignores:
+  - docs/.vitepress/**
+config:
+  default: true
+  # Prettier owns wrapping. A second line-length rule fights it.
+  MD013: false

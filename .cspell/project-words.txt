@@ -1,0 +1,16 @@
+Dependabot
+Docusaurus
+Lychee
+MkDocs
+Poirier
+Starlight
+VitePress
+Zensical
+cspell
+editorconfig
+frontmatter
+lockfile
+lychee
+lycheeverse
+markdownlint
+vitepress

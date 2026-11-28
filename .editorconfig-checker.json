@@ -1,0 +1,10 @@
+{
+  "Exclude": [
+    "^node_modules/",
+    "^docs/\\.vitepress/dist/",
+    "^docs/\\.vitepress/cache/",
+    "^package-lock\\.json$",
+    "^site/",
+    "^site-root/"
+  ]
+}

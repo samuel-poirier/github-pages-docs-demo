@@ -1,0 +1,137 @@
+# Job names (build, links, markdown, spelling, format) are the status checks
+# branch protection requires. Do not rename them.
+
+name: PR validation
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Strict build
+        run: npm run build
+
+      - name: Upload built site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: docs/.vitepress/dist
+          retention-days: 14
+          if-no-files-found: error
+
+  links:
+    name: links
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download built site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+
+      - name: Stage site under the Pages base path
+        run: |
+          if [[ ! -f site/index.html ]]; then
+            echo "Expected the artifact root to be the VitePress dist (site/index.html)." >&2
+            find site -maxdepth 3 -type f | head -50 >&2
+            exit 1
+          fi
+          rm -rf site-root
+          mkdir -p site-root/github-pages-docs-demo
+          cp -a site/. site-root/github-pages-docs-demo/
+
+      - name: Check links in the built site
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Same flags as scripts/check-links.sh. root-dir must be absolute.
+          args: >-
+            --config lychee.toml
+            --root-dir ${{ github.workspace }}/site-root
+            --index-files index.html
+            --include-fragments=anchor-only
+            site-root/github-pages-docs-demo
+          fail: true
+          lycheeVersion: v0.24.2
+
+  markdown:
+    name: markdown
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Markdown lint
+        run: npm run lint:markdown
+
+  spelling:
+    name: spelling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Spelling
+        run: npm run lint:spelling
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prettier and EditorConfig
+        run: npm run lint:format
